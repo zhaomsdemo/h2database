@@ -1,0 +1,90 @@
+plugins {
+    id 'java-library'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+def asmVersion = "9.5"
+def jtsVersion = "1.19.0"
+def junitVersion = "5.10.0"
+def luceneVersion = "9.7.0"
+def osgiVersion = "5.0.0"
+def osgiJdbcVersion = "1.1.0"
+def pgjdbcVersion = "42.7.2"
+def javaxServletVersion = "4.0.1"
+def jakartaServletVersion = "5.0.0"
+def slf4jVersion = "2.0.7"
+def nashornVersion = "15.4"
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main']
+        }
+        resources {
+            srcDirs = ['src/main']
+            include '**/*.prop', '**/*.png', '**/*.jsp', '**/*.ico', '**/*.gif', '**/*.css', '**/*.js', 'org/h2/res/help.csv', 'org/h2/res/javadoc.properties', 'META-INF/**'
+        }
+    }
+    test {
+        java {
+            srcDirs = ['src/test', 'src/tools']
+        }
+        resources {
+            srcDirs = ['src/test']
+            include 'org/h2/test/bench/test.properties', 'org/h2/test/script/testScrip.sql', 'org/h2/test/scripts/**/*.sql', 'org/h2/samples/newsfeed.sql', 'org/h2/samples/optimizations.sql'
+        }
+    }
+}
+
+dependencies {
+    implementation "javax.servlet:javax.servlet-api:${javaxServletVersion}"
+    implementation "jakarta.servlet:jakarta.servlet-api:${jakartaServletVersion}"
+    implementation "org.apache.lucene:lucene-core:${luceneVersion}"
+    implementation "org.apache.lucene:lucene-analysis-common:${luceneVersion}"
+    implementation "org.apache.lucene:lucene-queryparser:${luceneVersion}"
+    implementation "org.slf4j:slf4j-api:${slf4jVersion}"
+    implementation "org.osgi:org.osgi.core:${osgiVersion}"
+    compileOnly "org.osgi:org.osgi.service.jdbc:${osgiJdbcVersion}"
+    implementation "org.locationtech.jts:jts-core:${jtsVersion}"
+
+    testImplementation "org.slf4j:slf4j-nop:${slf4jVersion}"
+    testImplementation "org.postgresql:postgresql:${pgjdbcVersion}"
+    testImplementation "org.junit.jupiter:junit-jupiter-engine:${junitVersion}"
+    testImplementation "org.ow2.asm:asm:${asmVersion}"
+    testImplementation "org.openjdk.nashorn:nashorn-core:${nashornVersion}"
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes(
+                'Main-Class': 'org.h2.tools.Console',
+                'Automatic-Module-Name': 'com.h2database',
+                'Multi-Release': 'true',
+                'Premain-Class': 'org.h2.util.Profiler',
+                'Implementation-Title': 'H2 Database Engine',
+                'Implementation-Version': project.version
+        )
+    }
+    // Handle multi-release Java 21 classes
+    into('META-INF/versions/21') {
+        from 'src/java21/precompiled'
+    }
+}
+
+test {
+    useJUnitPlatform()
+    include '**/TestAllJunit.class'
+}

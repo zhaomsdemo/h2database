@@ -1,0 +1,4 @@
+allprojects {
+    group = 'com.h2database'
+    version = '2.4.249-SNAPSHOT'
+}
